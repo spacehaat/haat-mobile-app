@@ -92,17 +92,30 @@ export default function VirtualOfficeFormScreen() {
       Alert.alert('Photos access needed', 'Allow access in Settings to add photos.');
       return;
     }
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: IMAGE_MEDIA_TYPES, quality: 0.7, allowsMultipleSelection: true, selectionLimit: 10 });
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: IMAGE_MEDIA_TYPES, quality: 0.6, allowsMultipleSelection: true, selectionLimit: 10 });
     if (res.canceled || !res.assets?.length) return;
     setUploading(true);
-    try {
-      const up = await mobileApi.uploadImages(res.assets.map(assetToFile), 'virtual-offices');
-      const added = up.filter((u) => u?.url).map((u) => ({ url: u.url, name: '' }));
-      setForm((f) => ({ ...f, images: [...(f.images || []), ...added] }));
-    } catch (err) {
-      Alert.alert('Upload failed', err.message || 'Could not upload the photos');
-    } finally {
-      setUploading(false);
+    // One photo per request: several phone photos in one upload go over the server's size limit (413).
+    let failed = 0;
+    let lastError = '';
+    for (let i = 0; i < res.assets.length; i++) {
+      try {
+        const up = await mobileApi.uploadImages([assetToFile(res.assets[i], i)], 'virtual-offices');
+        const added = up.filter((u) => u?.url).map((u) => ({ url: u.url, name: '' }));
+        setForm((f) => ({ ...f, images: [...(f.images || []), ...added] }));
+      } catch (err) {
+        failed += 1;
+        lastError = err.message || '';
+      }
+    }
+    setUploading(false);
+    if (failed) {
+      const tooBig = /413|too large/i.test(lastError);
+      Alert.alert(
+        'Upload failed',
+        `${failed} of ${res.assets.length} photo${res.assets.length > 1 ? 's' : ''} could not be uploaded.`
+          + (tooBig ? ' The photo is too large; try a smaller one or a screenshot of it.' : lastError ? ` ${lastError}` : ''),
+      );
     }
   };
 
