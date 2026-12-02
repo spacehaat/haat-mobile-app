@@ -1,5 +1,5 @@
 import { Stack, useRouter, Redirect } from 'expo-router';
-import { Pressable } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../../context/AuthContext';
 import { canCreateLead, canSeeLeadsTab, defaultTabPathForUser } from '../../../lib/access';
@@ -44,15 +44,24 @@ export default function LeadsLayout() {
         name="index"
         options={{
           title: 'Leads',
-          headerRight: canAdd ? () => (
-            <Pressable
-              onPress={() => router.push('/(tabs)/leads/new')}
-              style={{ marginRight: 12, padding: 4 }}
-              hitSlop={8}
-            >
-              <Ionicons name="add-circle-outline" size={26} color={colors.brand} />
-            </Pressable>
-          ) : undefined,
+          headerRight: () => (
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 8 }}>
+              <Pressable
+                onPress={() => router.push('/(tabs)/leads/customers')}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4 }}
+                hitSlop={8}
+                accessibilityLabel="Customers"
+              >
+                <Ionicons name="ribbon-outline" size={20} color={colors.brand} />
+                <Text style={{ color: colors.brand, fontWeight: '700', fontSize: 14 }}>Customers</Text>
+              </Pressable>
+              {canAdd ? (
+                <Pressable onPress={() => router.push('/(tabs)/leads/new')} style={{ padding: 4 }} hitSlop={8}>
+                  <Ionicons name="add-circle-outline" size={26} color={colors.brand} />
+                </Pressable>
+              ) : null}
+            </View>
+          ),
         }}
       />
       <Stack.Screen
@@ -68,6 +77,18 @@ export default function LeadsLayout() {
           title: 'Lead detail',
           headerLeft: () => <HeaderBackButton />,
         }}
+      />
+      <Stack.Screen
+        name="customers/index"
+        options={{ title: 'Customers', headerLeft: () => <HeaderBackButton /> }}
+      />
+      <Stack.Screen
+        name="customers/new"
+        options={{ title: 'Create customer', headerLeft: () => <HeaderBackButton /> }}
+      />
+      <Stack.Screen
+        name="customers/[id]"
+        options={{ title: 'Customer', headerLeft: () => <HeaderBackButton /> }}
       />
     </Stack>
   );

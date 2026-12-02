@@ -6,8 +6,8 @@ import { monthLabel, shiftMonth, todayIso } from '../../lib/expenses';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-/** A small month calendar (no native module needed). Future days are disabled. */
-export default function DatePickerModal({ visible, value, onSelect, onClose }) {
+/** A small month calendar (no native module needed). Future days are disabled unless `allowFuture`. */
+export default function DatePickerModal({ visible, value, onSelect, onClose, allowFuture = false }) {
   const today = todayIso();
   const [month, setMonth] = useState((value || today).slice(0, 7));
 
@@ -24,7 +24,7 @@ export default function DatePickerModal({ visible, value, onSelect, onClose }) {
     return list;
   }, [month]);
 
-  const canGoNext = month < today.slice(0, 7);
+  const canGoNext = allowFuture || month < today.slice(0, 7);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -45,7 +45,7 @@ export default function DatePickerModal({ visible, value, onSelect, onClose }) {
             ))}
             {cells.map((iso, i) => {
               if (!iso) return <View key={`e${i}`} style={styles.cell} />;
-              const future = iso > today;
+              const future = !allowFuture && iso > today;
               const selected = iso === value;
               return (
                 <Pressable

@@ -50,6 +50,15 @@ export default function LeadDetailScreen() {
     enabled: Boolean(leadId),
   });
 
+  // Whether this lead was already turned into a customer.
+  const { data: customerLink } = useQuery({
+    queryKey: ['lead-customer', leadId],
+    queryFn: () => mobileApi.getCustomerDraftFromLead(leadId),
+    enabled: Boolean(leadId),
+    staleTime: 30_000,
+  });
+  const linkedCustomerId = customerLink?.existingCustomerId || null;
+
   // Other enquiries submitted with the same phone number.
   const { data: thread = [] } = useQuery({
     queryKey: ['lead-thread', leadId],
@@ -383,6 +392,19 @@ export default function LeadDetailScreen() {
             <View style={styles.contactBody}>
               <Text style={styles.contactLab}>Operator</Text>
               <Text style={styles.contactVal}>Register lead by email</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={colors.faint} />
+          </Pressable>
+          <Pressable
+            style={styles.contactRow}
+            onPress={() =>
+              router.push(linkedCustomerId ? `/(tabs)/leads/customers/${linkedCustomerId}` : `/(tabs)/leads/customers/new?leadId=${leadId}`)
+            }
+          >
+            <Ionicons name="ribbon-outline" size={18} color={colors.brand} />
+            <View style={styles.contactBody}>
+              <Text style={styles.contactLab}>Customer</Text>
+              <Text style={styles.contactVal}>{linkedCustomerId ? 'View customer' : 'Deal closed? Create customer'}</Text>
             </View>
             <Ionicons name="chevron-forward" size={16} color={colors.faint} />
           </Pressable>

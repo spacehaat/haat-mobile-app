@@ -407,6 +407,47 @@ export function createApiMethods(request) {
       return request(`/api/v1/virtual-offices/${encodeURIComponent(id)}`, { method: 'DELETE' });
     },
 
+    // ---- Customers (admins: everyone; members: the ones they own or added)
+    async listCustomers({ search, service, status, sort, page = 1, limit = 30 } = {}) {
+      const params = new URLSearchParams();
+      params.set('page', String(page));
+      params.set('limit', String(limit));
+      if (search && search.trim()) params.set('search', search.trim());
+      if (service) params.set('service', service);
+      if (status) params.set('status', status);
+      if (sort) params.set('sort', sort);
+      return request(`/api/v1/customers?${params}`);
+    },
+
+    async getCustomer(id) {
+      const data = await request(`/api/v1/customers/${encodeURIComponent(id)}`);
+      return data.item;
+    },
+
+    /** { existingCustomerId, draft } — a new customer's fields filled in from a lead. */
+    getCustomerDraftFromLead(leadId) {
+      return request(`/api/v1/customers/from-lead/${encodeURIComponent(leadId)}`);
+    },
+
+    async listCustomerOwners() {
+      const data = await request('/api/v1/customers/owners');
+      return data.items || [];
+    },
+
+    async createCustomer(payload) {
+      const data = await request('/api/v1/customers', { method: 'POST', body: payload });
+      return data.item;
+    },
+
+    async updateCustomer(id, payload) {
+      const data = await request(`/api/v1/customers/${encodeURIComponent(id)}`, { method: 'PATCH', body: payload });
+      return data.item;
+    },
+
+    deleteCustomer(id) {
+      return request(`/api/v1/customers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    },
+
     async listExpenses({ month, from, to, categoryId, paidBy, person, settled, search, page = 1, limit = 30 } = {}) {
       const params = new URLSearchParams();
       params.set('page', String(page));
